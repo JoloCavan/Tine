@@ -6,38 +6,34 @@ interface PetalConfig {
   size: number;
   duration: string;
   delay: string;
-  blurClass: string;
   opacity: number;
   rotateStart: number;
   variant: "a" | "b";
 }
 
 const PETALS: PetalConfig[] = [
-  { id: 1, left: "14%", size: 28, duration: "15s", delay: "-2s", blurClass: "blur-[1.5px]", opacity: 0.45, rotateStart: 18, variant: "a" },
-  { id: 2, left: "26%", size: 22, duration: "19s", delay: "-9s", blurClass: "blur-[2.5px]", opacity: 0.34, rotateStart: -32, variant: "b" },
-  { id: 3, left: "38%", size: 32, duration: "17s", delay: "-5s", blurClass: "blur-[2px]", opacity: 0.38, rotateStart: 45, variant: "a" },
-  { id: 4, left: "48%", size: 20, duration: "21s", delay: "-13s", blurClass: "blur-[2.5px]", opacity: 0.28, rotateStart: -15, variant: "b" },
-  { id: 5, left: "62%", size: 30, duration: "16s", delay: "-7s", blurClass: "blur-[1.5px]", opacity: 0.42, rotateStart: 64, variant: "a" },
-  { id: 6, left: "74%", size: 24, duration: "18s", delay: "-11s", blurClass: "blur-[2px]", opacity: 0.36, rotateStart: -48, variant: "b" },
-  { id: 7, left: "85%", size: 28, duration: "14.5s", delay: "-3s", blurClass: "blur-[1.5px]", opacity: 0.44, rotateStart: 28, variant: "a" },
-  { id: 8, left: "19%", size: 18, duration: "22s", delay: "-16s", blurClass: "blur-[3px]", opacity: 0.28, rotateStart: 95, variant: "b" },
-  { id: 9, left: "80%", size: 20, duration: "20s", delay: "-14s", blurClass: "blur-[2.5px]", opacity: 0.32, rotateStart: -70, variant: "a" },
-  { id: 10, left: "54%", size: 26, duration: "16.5s", delay: "-1s", blurClass: "blur-[2px]", opacity: 0.35, rotateStart: 12, variant: "b" },
+  { id: 1, left: "18%", size: 28, duration: "16s", delay: "-3s", opacity: 0.4, rotateStart: 18, variant: "a" },
+  { id: 2, left: "29%", size: 24, duration: "20s", delay: "-11s", opacity: 0.32, rotateStart: -32, variant: "b" },
+  { id: 3, left: "42%", size: 26, duration: "18s", delay: "-6s", opacity: 0.28, rotateStart: 45, variant: "a" },
+  { id: 4, left: "64%", size: 30, duration: "17s", delay: "-8s", opacity: 0.38, rotateStart: 64, variant: "a" },
+  { id: 5, left: "75%", size: 24, duration: "19s", delay: "-14s", opacity: 0.34, rotateStart: -48, variant: "b" },
+  { id: 6, left: "83%", size: 28, duration: "15.5s", delay: "-2s", opacity: 0.38, rotateStart: 28, variant: "a" },
 ];
 
 /**
- * Loose, soft-focused red rose petals drifting gently through the crimson background.
+ * Loose, soft-edged red rose petals drifting gently in the background without live blur filters.
  */
 export function FallingPetals() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] overflow-hidden select-none"
+      className="pointer-events-none fixed inset-0 z-[12] overflow-hidden select-none"
+      style={{ contain: "strict" }}
     >
       {PETALS.map((petal) => (
         <div
           key={petal.id}
-          className={`animate-petal-fall absolute -top-16 ${petal.blurClass}`}
+          className="animate-petal-fall absolute -top-16"
           style={{
             left: petal.left,
             width: `${petal.size}px`,
@@ -55,13 +51,14 @@ export function FallingPetals() {
             <defs>
               <radialGradient
                 id={`falling-petal-${petal.id}`}
-                cx="35%"
-                cy="30%"
-                r="72%"
+                cx="44%"
+                cy="42%"
+                r="55%"
               >
-                <stop offset="0%" stopColor="#EC5573" />
-                <stop offset="55%" stopColor="#BC1C3C" />
-                <stop offset="100%" stopColor="#6D081B" />
+                <stop offset="0%" stopColor="#EC5573" stopOpacity="0.92" />
+                <stop offset="55%" stopColor="#BC1C3C" stopOpacity="0.7" />
+                <stop offset="88%" stopColor="#8A0E24" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#6D081B" stopOpacity="0" />
               </radialGradient>
             </defs>
             {petal.variant === "a" ? (
@@ -81,4 +78,3 @@ export function FallingPetals() {
     </div>
   );
 }
-

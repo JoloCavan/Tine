@@ -8,7 +8,7 @@ export default function Home() {
       className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden"
       style={{
         background:
-          "radial-gradient(ellipse at 50% 42%, #B81D38 0%, #A11930 52%, #8B1527 100%)",
+          "radial-gradient(ellipse at 50% 48%, #B81D38 0%, #99162D 52%, #8B1527 100%)",
       }}
     >
       {/* Subtle warm radial glow behind the centerpiece */}
@@ -17,12 +17,12 @@ export default function Home() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(255, 214, 224, 0.14) 0%, rgba(184, 29, 56, 0) 60%)",
+            "radial-gradient(circle at 50% 50%, rgba(255, 214, 224, 0.1) 0%, rgba(184, 29, 56, 0) 58%)",
         }}
       />
 
-      <FallingPetals />
       <RoseBorders />
+      <FallingPetals />
       <LoveEnvelope />
     </main>
   );

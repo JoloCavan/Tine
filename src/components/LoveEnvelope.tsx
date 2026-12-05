@@ -1,40 +1,64 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { HeartShower } from "@/components/HeartShower";
 
 type EnvelopeStage = "closed" | "opening" | "open";
 
 export function LoveEnvelope() {
   const [stage, setStage] = useState<EnvelopeStage>("closed");
+  const [showerActive, setShowerActive] = useState(false);
+  const [showerId, setShowerId] = useState(0);
   const openTimerRef = useRef<number | null>(null);
+  const showerTimerRef = useRef<number | null>(null);
   const envelopeButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const clearTimers = useCallback(() => {
+  const clearOpenTimer = useCallback(() => {
     if (openTimerRef.current !== null) {
       window.clearTimeout(openTimerRef.current);
       openTimerRef.current = null;
     }
   }, []);
 
-  useEffect(() => clearTimers, [clearTimers]);
+  const clearShowerTimer = useCallback(() => {
+    if (showerTimerRef.current !== null) {
+      window.clearTimeout(showerTimerRef.current);
+      showerTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearOpenTimer();
+      clearShowerTimer();
+    };
+  }, [clearOpenTimer, clearShowerTimer]);
 
   const handleOpen = useCallback(() => {
     if (stage !== "closed") return;
     setStage("opening");
-    clearTimers();
+
+    clearOpenTimer();
     openTimerRef.current = window.setTimeout(() => {
       setStage("open");
-    }, 640);
-  }, [stage, clearTimers]);
+    }, 460);
+
+    clearShowerTimer();
+    setShowerId((prev) => prev + 1);
+    setShowerActive(true);
+    showerTimerRef.current = window.setTimeout(() => {
+      setShowerActive(false);
+    }, 6400);
+  }, [stage, clearOpenTimer, clearShowerTimer]);
 
   const handleClose = useCallback(() => {
-    clearTimers();
+    clearOpenTimer();
     setStage("closed");
     window.requestAnimationFrame(() => {
       envelopeButtonRef.current?.focus();
     });
-  }, [clearTimers]);
+  }, [clearOpenTimer]);
 
   useEffect(() => {
     if (stage !== "open") return;
@@ -54,13 +78,12 @@ export function LoveEnvelope() {
 
   return (
     <>
+      <HeartShower active={showerActive} showerId={showerId} />
       <div className="relative z-20 flex flex-col items-center justify-center px-4">
-        {/* Soft warm ambient glow behind the enlarged envelope */}
+        {/* Static soft warm crimson halo behind the centerpiece */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute h-[280px] w-[360px] rounded-full bg-[#FFB4C4]/22 blur-3xl transition-all duration-500 sm:h-[380px] sm:w-[520px] md:h-[440px] md:w-[640px] lg:h-[490px] lg:w-[720px] ${
-            isOpeningOrOpen ? "scale-105 opacity-90" : "opacity-70"
-          }`}
+          className="pointer-events-none absolute h-[280px] w-[360px] rounded-full bg-[#D9294B]/18 blur-2xl sm:h-[380px] sm:w-[520px] md:h-[440px] md:w-[640px] lg:h-[480px] lg:w-[700px]"
         />
 
         <div className={stage === "closed" ? "animate-float-gentle" : ""}>
@@ -71,47 +94,47 @@ export function LoveEnvelope() {
             disabled={stage !== "closed"}
             aria-label="Open sealed love letter"
             aria-expanded={isOpeningOrOpen}
-            className={`group relative flex flex-col items-center rounded-2xl focus-visible:ring-2 focus-visible:ring-[#F5D6A1] focus-visible:ring-offset-4 focus-visible:ring-offset-[#9F182F] focus-visible:outline-none ${
+            className={`group relative flex flex-col items-center rounded-md focus-visible:ring-2 focus-visible:ring-[#F5D6A1] focus-visible:ring-offset-4 focus-visible:ring-offset-[#9F182F] focus-visible:outline-none ${
               stage === "closed"
-                ? "cursor-pointer transition-transform duration-500 ease-out hover:-translate-y-2.5 hover:scale-[1.025] active:scale-[0.99]"
+                ? "cursor-pointer transition-transform duration-400 ease-out hover:-translate-y-2 hover:scale-[1.025] active:scale-[0.99]"
                 : "cursor-default"
             }`}
+            style={{ willChange: "transform" }}
           >
-            {/* Enlarged Envelope Container (~double previous size on desktop) */}
+            {/* Clean Off-White/Cream Envelope with GPU-only 3D transitions */}
             <div
-              className="relative h-[214px] w-[326px] rounded-2xl shadow-[0_34px_90px_-10px_rgba(36,2,9,0.7),0_16px_38px_-10px_rgba(45,4,13,0.48)] transition-shadow duration-500 group-hover:shadow-[0_44px_110px_-8px_rgba(36,2,9,0.8),0_22px_48px_-10px_rgba(45,4,13,0.55)] sm:h-[302px] sm:w-[460px] md:h-[368px] md:w-[560px] lg:h-[420px] lg:w-[640px]"
-              style={{ perspective: "1500px" }}
+              className="relative h-[214px] w-[326px] rounded-[5px] shadow-[0_28px_65px_-10px_rgba(32,2,8,0.65),0_12px_26px_-8px_rgba(38,3,10,0.42)] sm:h-[296px] sm:w-[450px] md:h-[354px] md:w-[540px] lg:h-[404px] lg:w-[616px]"
+              style={{ perspective: "1400px" }}
             >
-              {/* Envelope back base & deep crimson satin lining */}
-              <div className="absolute inset-0 overflow-hidden rounded-2xl border border-[#DEC094]/80 bg-[#F7ECDC]">
+              {/* Envelope inner lining & back paper */}
+              <div className="absolute inset-0 overflow-hidden rounded-[5px] bg-[#F5EAD8]">
                 <div
                   className="absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(165deg, #7C0D22 0%, #A91732 48%, #C42246 100%)",
+                      "linear-gradient(165deg, #7B0C20 0%, #A41530 52%, #BD1E3D 100%)",
                   }}
                 />
-                {/* Subtle satin highlight & gold foil inner rim */}
-                <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#EBC98C]/35" />
                 <div
                   className="pointer-events-none absolute inset-0 opacity-20"
                   style={{
                     background:
-                      "radial-gradient(circle at 50% 25%, rgba(255,230,235,0.45), transparent 65%)",
+                      "radial-gradient(circle at 50% 28%, rgba(255,232,236,0.4), transparent 66%)",
                   }}
                 />
               </div>
 
-              {/* Letter sheet peeking out from inside the pocket during opening */}
+              {/* Letter sheet sliding out during opening */}
               <div
                 aria-hidden="true"
-                className={`absolute top-4 right-5 left-5 z-20 h-[82%] rounded-xl border border-[#DFBE87]/85 bg-[#FFFBF4] p-5 shadow-[0_10px_30px_rgba(45,4,14,0.22)] transition-all duration-500 ease-out sm:top-5 sm:right-8 sm:left-8 sm:p-8 ${
+                className={`absolute top-4 right-5 left-5 z-20 h-[82%] rounded-[4px] border border-[#E3CEAE] bg-[#FFFBF4] p-5 shadow-[0_10px_28px_rgba(45,4,14,0.2)] transition-[transform,opacity] duration-450 ease-out sm:top-5 sm:right-7 sm:left-7 sm:p-8 ${
                   isOpeningOrOpen
-                    ? "-translate-y-24 opacity-100 sm:-translate-y-32 md:-translate-y-38"
+                    ? "-translate-y-24 opacity-100 sm:-translate-y-32 md:-translate-y-36"
                     : "translate-y-3 opacity-95"
                 }`}
+                style={{ willChange: "transform, opacity" }}
               >
-                <div className="flex h-full flex-col items-center justify-start border border-[#E5C58E]/50 px-6 pt-5 sm:pt-8">
+                <div className="flex h-full flex-col items-center justify-start border border-[#E5C58E]/45 px-6 pt-5 sm:pt-8">
                   <span className="font-display text-xs tracking-[0.26em] text-[#9F1933]/85 uppercase sm:text-sm">
                     For My Love
                   </span>
@@ -124,313 +147,276 @@ export function LoveEnvelope() {
                 </div>
               </div>
 
-              {/* Front envelope pocket with cotton paper texture, 3D creases & fold shadows */}
-              <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-2xl">
+              {/* Front envelope pocket: pure vector gradients + static shadow wedges (zero SVG filter passes) */}
+              <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[5px]">
                 <svg
-                  viewBox="0 0 640 420"
+                  viewBox="0 0 616 404"
                   preserveAspectRatio="none"
                   className="h-full w-full"
                 >
                   <defs>
-                    {/* Fine organic cotton-rag paper texture */}
-                    <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
-                      <feTurbulence
-                        type="fractalNoise"
-                        baseFrequency="0.85"
-                        numOctaves="3"
-                        seed="7"
-                        result="noise"
-                      />
-                      <feColorMatrix
-                        type="matrix"
-                        values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0.09 0"
-                        in="noise"
-                        result="tintedNoise"
-                      />
-                      <feComposite in="tintedNoise" in2="SourceGraphic" operator="atop" />
-                    </filter>
-
-                    <linearGradient id="env-left-3d" x1="0%" y1="0%" x2="100%" y2="55%">
-                      <stop offset="0%" stopColor="#FAF1E4" />
-                      <stop offset="72%" stopColor="#EFE0CB" />
-                      <stop offset="100%" stopColor="#E1CBB0" />
+                    <linearGradient id="env-left-clean" x1="0%" y1="0%" x2="100%" y2="50%">
+                      <stop offset="0%" stopColor="#FCF6EA" />
+                      <stop offset="76%" stopColor="#F4E8D6" />
+                      <stop offset="100%" stopColor="#E6D5BC" />
                     </linearGradient>
 
-                    <linearGradient id="env-right-3d" x1="100%" y1="0%" x2="0%" y2="55%">
-                      <stop offset="0%" stopColor="#F6EBDC" />
-                      <stop offset="72%" stopColor="#EBDAC3" />
-                      <stop offset="100%" stopColor="#DDC5A8" />
+                    <linearGradient id="env-right-clean" x1="100%" y1="0%" x2="0%" y2="50%">
+                      <stop offset="0%" stopColor="#FAF2E4" />
+                      <stop offset="76%" stopColor="#F1E4CF" />
+                      <stop offset="100%" stopColor="#E3D0B5" />
                     </linearGradient>
 
-                    <linearGradient id="env-bottom-3d" x1="50%" y1="0%" x2="50%" y2="100%">
-                      <stop offset="0%" stopColor="#FFF8EE" />
-                      <stop offset="48%" stopColor="#F7EBDA" />
-                      <stop offset="100%" stopColor="#EAD7BE" />
+                    <linearGradient id="env-bottom-clean" x1="50%" y1="0%" x2="50%" y2="100%">
+                      <stop offset="0%" stopColor="#FBF3E5" />
+                      <stop offset="52%" stopColor="#F5E9D6" />
+                      <stop offset="100%" stopColor="#EAD8BE" />
                     </linearGradient>
-
-                    <filter
-                      id="bottom-flap-shadow"
-                      x="-10%"
-                      y="-15%"
-                      width="120%"
-                      height="130%"
-                    >
-                      <feDropShadow
-                        dx="0"
-                        dy="-4"
-                        stdDeviation="6"
-                        floodColor="#58301B"
-                        floodOpacity="0.18"
-                      />
-                    </filter>
                   </defs>
 
-                  {/* Left triangular flap */}
+                  {/* Left folded flap */}
                   <polygon
-                    points="0,0 330,218 0,420"
-                    fill="url(#env-left-3d)"
-                    stroke="#D2B48F"
-                    strokeWidth="1.2"
+                    points="0,0 318,210 0,404"
+                    fill="url(#env-left-clean)"
                   />
-                  {/* Right triangular flap */}
+                  {/* Right folded flap */}
                   <polygon
-                    points="640,0 310,218 640,420"
-                    fill="url(#env-right-3d)"
-                    stroke="#D2B48F"
-                    strokeWidth="1.2"
+                    points="616,0 298,210 616,404"
+                    fill="url(#env-right-clean)"
                   />
 
-                  {/* Bottom folded flap casting soft shadow over side flaps */}
-                  <g filter="url(#bottom-flap-shadow)">
-                    <polygon
-                      points="0,420 320,188 640,420"
-                      fill="url(#env-bottom-3d)"
-                      stroke="#CCA97E"
-                      strokeWidth="1.4"
-                    />
-                  </g>
+                  {/* Soft crease shadow under bottom flap (replaces feDropShadow for 60fps) */}
+                  <polygon
+                    points="0,404 308,187 616,404"
+                    fill="#5C3621"
+                    fillOpacity="0.09"
+                  />
+                  <polygon
+                    points="0,404 308,192 616,404"
+                    fill="#5C3621"
+                    fillOpacity="0.08"
+                  />
 
-                  {/* Crisp paper edge highlight along bottom fold */}
+                  {/* Bottom folded flap meeting at center */}
+                  <polygon
+                    points="0,404 308,196 616,404"
+                    fill="url(#env-bottom-clean)"
+                  />
+
+                  {/* Soft fold seam highlights */}
                   <polyline
-                    points="6,416 320,190 634,416"
+                    points="2,402 308,196 614,402"
                     fill="none"
                     stroke="#FFFDF9"
-                    strokeOpacity="0.75"
+                    strokeOpacity="0.82"
                     strokeWidth="1.4"
                   />
-                  {/* Delicate gold-foil inlay line inside bottom flap */}
-                  <polyline
-                    points="26,408 320,202 614,408"
-                    fill="none"
-                    stroke="#C89B54"
-                    strokeOpacity="0.42"
-                    strokeWidth="1.1"
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2="308"
+                    y2="206"
+                    stroke="#B8936A"
+                    strokeOpacity="0.22"
+                    strokeWidth="1"
                   />
-
-                  {/* Subtle cotton paper grain across pocket */}
-                  <rect
-                    width="640"
-                    height="420"
-                    fill="transparent"
-                    filter="url(#paper-grain)"
+                  <line
+                    x1="616"
+                    y1="0"
+                    x2="308"
+                    y2="206"
+                    stroke="#B8936A"
+                    strokeOpacity="0.22"
+                    strokeWidth="1"
                   />
                 </svg>
 
-                {/* Natural soft inner border vignette on the envelope */}
+                {/* Cast shadow triangle from closed top flap (fades out cleanly on open) */}
+                <svg
+                  viewBox="0 0 616 244"
+                  preserveAspectRatio="none"
+                  className={`pointer-events-none absolute top-0 right-0 left-0 h-[60.5%] w-full transition-opacity duration-250 ${
+                    isOpeningOrOpen ? "opacity-0" : "opacity-100"
+                  }`}
+                >
+                  <path
+                    d="M0,4 L616,4 L318,228 Q308,236 298,228 Z"
+                    fill="#481812"
+                    fillOpacity="0.11"
+                  />
+                </svg>
+
+                {/* Lightweight cached cotton-paper texture & edge vignette */}
                 <div
-                  className="pointer-events-none absolute inset-0 rounded-2xl"
+                  className="pointer-events-none absolute inset-0 rounded-[5px]"
                   style={{
+                    backgroundImage:
+                      "radial-gradient(rgba(120, 75, 45, 0.03) 1px, transparent 0)",
+                    backgroundSize: "5px 5px",
                     boxShadow:
-                      "inset 0 0 26px rgba(105, 58, 32, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65)",
+                      "inset 0 0 18px rgba(105, 62, 36, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7)",
                   }}
                 />
               </div>
 
-              {/* Hinged 3D top triangular flap */}
+              {/* Hinged 3D top triangular flap (pure GPU transform, zero filter) */}
               <div
-                className={`pointer-events-none absolute top-0 right-0 left-0 h-[61.5%] origin-top transition-all duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`pointer-events-none absolute top-0 right-0 left-0 h-[57%] origin-top transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isOpeningOrOpen ? "z-10" : "z-40"
                 }`}
                 style={{
-                  transform: isOpeningOrOpen ? "rotateX(176deg)" : "rotateX(0deg)",
+                  transform: isOpeningOrOpen
+                    ? "rotateX(176deg)"
+                    : "rotateX(0deg)",
                   transformStyle: "preserve-3d",
+                  willChange: "transform",
                 }}
               >
                 <svg
-                  viewBox="0 0 640 262"
+                  viewBox="0 0 616 230"
                   preserveAspectRatio="none"
-                  className="h-full w-full drop-shadow-[0_14px_22px_rgba(48,4,14,0.32)]"
+                  className="h-full w-full"
                 >
                   <defs>
-                    <linearGradient id="env-top-flap-3d" x1="50%" y1="0%" x2="50%" y2="100%">
-                      <stop offset="0%" stopColor="#FFFDF8" />
-                      <stop offset="55%" stopColor="#F8EFE0" />
-                      <stop offset="100%" stopColor="#EBDBC4" />
+                    <linearGradient id="env-top-clean" x1="50%" y1="0%" x2="50%" y2="100%">
+                      <stop offset="0%" stopColor="#FFFCF6" />
+                      <stop offset="68%" stopColor="#F7ECDA" />
+                      <stop offset="100%" stopColor="#ECE0CA" />
                     </linearGradient>
-                    <filter id="flap-paper-grain" x="0%" y="0%" width="100%" height="100%">
-                      <feTurbulence
-                        type="fractalNoise"
-                        baseFrequency="0.85"
-                        numOctaves="3"
-                        seed="11"
-                        result="noise"
-                      />
-                      <feColorMatrix
-                        type="matrix"
-                        values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0.08 0"
-                        in="noise"
-                        result="tintedNoise"
-                      />
-                      <feComposite in="tintedNoise" in2="SourceGraphic" operator="atop" />
-                    </filter>
                   </defs>
-                  {/* Top flap shape */}
+                  {/* Clean crisp triangular top flap */}
                   <path
-                    d="M0,10 Q0,0 12,0 L628,0 Q640,0 640,10 L338,236 Q320,248 302,236 Z"
-                    fill="url(#env-top-flap-3d)"
-                    stroke="#CCA97E"
-                    strokeWidth="1.5"
+                    d="M0,4 Q0,0 5,0 L611,0 Q616,0 616,4 L318,214 Q308,221 298,214 Z"
+                    fill="url(#env-top-clean)"
                   />
-                  {/* Paper grain overlay */}
-                  <path
-                    d="M0,10 Q0,0 12,0 L628,0 Q640,0 640,10 L338,236 Q320,248 302,236 Z"
-                    fill="transparent"
-                    filter="url(#flap-paper-grain)"
-                  />
-                  {/* Crisp top crease highlight */}
+                  {/* Top paper crease highlight */}
                   <line
-                    x1="12"
-                    y1="2"
-                    x2="628"
-                    y2="2"
+                    x1="4"
+                    y1="1.5"
+                    x2="612"
+                    y2="1.5"
                     stroke="#FFFFFF"
-                    strokeOpacity="0.85"
-                    strokeWidth="1.6"
-                  />
-                  {/* Delicate inner gold trim */}
-                  <path
-                    d="M28,12 L320,224 L612,12"
-                    fill="none"
-                    stroke="#C89B54"
-                    strokeOpacity="0.42"
-                    strokeWidth="1.1"
+                    strokeOpacity="0.9"
+                    strokeWidth="1.5"
                   />
                 </svg>
               </div>
 
-              {/* Enlarged 3D Red Wax Heart Seal */}
+              {/* Glossy Red Wax Heart Seal with pre-rendered SVG shadow (no CSS drop-shadow filter) */}
               <div
-                className={`pointer-events-none absolute top-[55.5%] left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-all duration-400 ease-out ${
+                className={`pointer-events-none absolute top-[52%] left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 transition-[transform,opacity] duration-300 ease-out ${
                   isOpeningOrOpen
-                    ? "scale-125 opacity-0"
-                    : "scale-100 opacity-100 group-hover:scale-110 group-hover:-rotate-3"
+                    ? "scale-120 opacity-0"
+                    : "scale-100 opacity-100 group-hover:scale-108 group-hover:-rotate-3"
                 }`}
+                style={{ willChange: "transform, opacity" }}
               >
-                <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-36 lg:w-36">
-                  <svg
-                    viewBox="0 0 120 120"
-                    className="h-full w-full drop-shadow-[0_12px_20px_rgba(38,2,10,0.52)]"
-                  >
+                <div className="relative flex h-16 w-16 items-center justify-center sm:h-22 sm:w-22 md:h-25 md:w-25 lg:h-[108px] lg:w-[108px]">
+                  <svg viewBox="0 0 132 132" className="h-full w-full">
                     <defs>
-                      {/* Outer melted wax rim gradient */}
-                      <radialGradient id="wax-outer-3d" cx="34%" cy="28%" r="72%">
-                        <stop offset="0%" stopColor="#E33355" />
-                        <stop offset="48%" stopColor="#AC122E" />
-                        <stop offset="84%" stopColor="#75091D" />
-                        <stop offset="100%" stopColor="#4A0411" />
+                      <radialGradient id="wax-shadow-soft" cx="50%" cy="50%" r="50%">
+                        <stop offset="55%" stopColor="#32030A" stopOpacity="0.38" />
+                        <stop offset="100%" stopColor="#32030A" stopOpacity="0" />
                       </radialGradient>
-                      {/* Recessed stamp well gradient */}
+                      <radialGradient id="wax-outer-3d" cx="35%" cy="28%" r="72%">
+                        <stop offset="0%" stopColor="#DC2E43" />
+                        <stop offset="48%" stopColor="#AE1626" />
+                        <stop offset="84%" stopColor="#7C0B17" />
+                        <stop offset="100%" stopColor="#4F050D" />
+                      </radialGradient>
                       <radialGradient id="wax-inner-well" cx="55%" cy="58%" r="65%">
-                        <stop offset="0%" stopColor="#BA1635" />
-                        <stop offset="65%" stopColor="#880C23" />
-                        <stop offset="100%" stopColor="#560414" />
+                        <stop offset="0%" stopColor="#B8192A" />
+                        <stop offset="68%" stopColor="#890D1A" />
+                        <stop offset="100%" stopColor="#58060F" />
                       </radialGradient>
-                      {/* Raised sculpted wax heart */}
                       <linearGradient id="wax-heart-relief" x1="25%" y1="15%" x2="75%" y2="88%">
-                        <stop offset="0%" stopColor="#F36882" />
-                        <stop offset="42%" stopColor="#C81C3E" />
-                        <stop offset="100%" stopColor="#6D071B" />
+                        <stop offset="0%" stopColor="#EC5567" />
+                        <stop offset="42%" stopColor="#C11A2C" />
+                        <stop offset="100%" stopColor="#6D0813" />
                       </linearGradient>
                     </defs>
 
-                    {/* Organic melted wax silhouette */}
-                    <path
-                      d="M60,5 C69,4 78,9 86,12 C96,15 103,23 107,33 C112,41 115,50 113,60 C115,71 110,81 104,90 C98,99 89,106 78,110 C69,115 59,116 49,113 C38,113 28,107 20,98 C12,90 7,79 8,67 C4,57 6,46 12,36 C15,25 24,16 34,12 C42,7 51,5 60,5 Z"
-                      fill="url(#wax-outer-3d)"
-                    />
+                    {/* Static soft shadow under wax seal */}
+                    <circle cx="67" cy="71" r="61" fill="url(#wax-shadow-soft)" />
 
-                    {/* Glossy wax pooling highlight along upper-left rim */}
-                    <path
-                      d="M20,42 C24,23 42,11 63,11 C74,11 85,15 92,22"
-                      fill="none"
-                      stroke="#FF9BAE"
-                      strokeOpacity="0.48"
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                    />
-                    <path
-                      d="M15,62 C15,76 23,90 36,98"
-                      fill="none"
-                      stroke="#FF8BA0"
-                      strokeOpacity="0.24"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
+                    <g transform="translate(6, 6)">
+                      {/* Organic melted wax pooling rim */}
+                      <path
+                        d="M60,7 C68,6 76,10 84,12 C94,15 101,23 105,33 C110,41 113,50 111,60 C113,70 108,80 102,88 C96,97 87,104 77,108 C68,113 59,114 49,111 C39,111 29,105 22,96 C14,88 9,78 10,67 C6,57 8,46 14,36 C17,26 25,17 35,13 C43,8 51,7 60,7 Z"
+                        fill="url(#wax-outer-3d)"
+                      />
 
-                    {/* Recessed circular stamp groove */}
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="39"
-                      fill="url(#wax-inner-well)"
-                      stroke="#470310"
-                      strokeWidth="3"
-                    />
-                    {/* Inner rim highlight opposite light source */}
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="37.5"
-                      fill="none"
-                      stroke="#E96D85"
-                      strokeOpacity="0.35"
-                      strokeWidth="1.2"
-                    />
+                      {/* Glossy wax highlights */}
+                      <path
+                        d="M22,42 C26,24 43,13 63,13 C74,13 84,17 91,23"
+                        fill="none"
+                        stroke="#FF9CA6"
+                        strokeOpacity="0.48"
+                        strokeWidth="2.6"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M17,62 C17,76 25,89 37,96"
+                        fill="none"
+                        stroke="#FF8D98"
+                        strokeOpacity="0.22"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
 
-                    {/* Subtle shadow beneath embossed wax heart */}
-                    <path
-                      d="M62,82 C62,82 37,66.5 37,50.5 C37,42.8 43,37 50.2,37 C55.2,37 59.5,39.8 62,43.8 C64.5,39.8 68.8,37 73.8,37 C81,37 87,42.8 87,50.5 C87,66.5 62,82 62,82 Z"
-                      fill="#3B020C"
-                      opacity="0.65"
-                    />
+                      {/* Recessed circular stamp rim */}
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="36.5"
+                        fill="url(#wax-inner-well)"
+                        stroke="#4D050C"
+                        strokeWidth="2.8"
+                      />
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="35"
+                        fill="none"
+                        stroke="#E96D7B"
+                        strokeOpacity="0.34"
+                        strokeWidth="1.1"
+                      />
 
-                    {/* Raised 3D red wax heart */}
-                    <path
-                      d="M60,80 C60,80 35,64.5 35,48.5 C35,40.8 41,35 48.2,35 C53.2,35 57.5,37.8 60,41.8 C62.5,37.8 66.8,35 71.8,35 C79,35 85,40.8 85,48.5 C85,64.5 60,80 60,80 Z"
-                      fill="url(#wax-heart-relief)"
-                      stroke="#630617"
-                      strokeWidth="1"
-                    />
-                    {/* Specular sheen on the raised heart */}
-                    <path
-                      d="M40,49 C40,43.5 44,39 49,39 C52,39 54.5,40.5 56.5,42.5"
-                      fill="none"
-                      stroke="#FFB2C0"
-                      strokeOpacity="0.65"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                    />
+                      {/* Subtle cast shadow beneath embossed heart */}
+                      <path
+                        d="M61.5,80 C61.5,80 38,65.5 38,50.5 C38,43.2 43.8,37.8 50.6,37.8 C55.3,37.8 59.3,40.4 61.5,44.2 C63.7,40.4 67.7,37.8 72.4,37.8 C79.2,37.8 85,43.2 85,50.5 C85,65.5 61.5,80 61.5,80 Z"
+                        fill="#3D0308"
+                        opacity="0.62"
+                      />
+
+                      {/* Raised embossed red wax heart */}
+                      <path
+                        d="M60,78 C60,78 36.5,63.5 36.5,48.5 C36.5,41.2 42.3,35.8 49.1,35.8 C53.8,35.8 57.8,38.4 60,42.2 C62.2,38.4 66.2,35.8 70.9,35.8 C77.7,35.8 83.5,41.2 83.5,48.5 C83.5,63.5 60,78 60,78 Z"
+                        fill="url(#wax-heart-relief)"
+                        stroke="#630711"
+                        strokeWidth="1"
+                      />
+                      <path
+                        d="M41.5,49 C41.5,44 45.2,39.8 49.8,39.8 C52.6,39.8 55,41.2 56.8,43"
+                        fill="none"
+                        stroke="#FFB0B9"
+                        strokeOpacity="0.62"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </g>
                   </svg>
                 </div>
               </div>
             </div>
 
-            {/* Centered 'Tap to open' label underneath */}
+            {/* Delicate handwritten 'Tap to open' centered underneath */}
             <span
-              className={`mt-6 inline-flex items-center gap-2 rounded-full border border-[#F5D6A1]/40 bg-[#5C0717]/48 px-5 py-2 font-serif text-sm tracking-[0.14em] text-[#FFF4E6] shadow-md backdrop-blur-xs transition-all duration-300 sm:mt-8 sm:px-6 sm:text-base ${
+              className={`font-script mt-5 text-xl tracking-wide text-[#FFF4EA]/95 drop-shadow-[0_2px_6px_rgba(32,2,8,0.55)] transition-[transform,opacity] duration-300 sm:mt-6 sm:text-2xl ${
                 isOpeningOrOpen
                   ? "translate-y-1 opacity-0"
-                  : "opacity-90 group-hover:border-[#F5D6A1]/75 group-hover:bg-[#5C0717]/70 group-hover:opacity-100"
+                  : "opacity-90 group-hover:scale-105 group-hover:text-white group-hover:opacity-100"
               }`}
             >
               Tap to open
@@ -439,31 +425,32 @@ export function LoveEnvelope() {
         </div>
       </div>
 
-      {/* Romantic Love Letter Modal */}
+      {/* Romantic Love Letter Modal (GPU-only backdrop opacity + card transform/opacity) */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="love-letter-heading"
         aria-hidden={!isModalVisible}
-        className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-500 sm:p-6 ${
+        className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-350 sm:p-6 ${
           isModalVisible
             ? "pointer-events-auto visible opacity-100"
             : "pointer-events-none invisible opacity-0"
         }`}
       >
-        {/* Dimmed crimson backdrop */}
+        {/* Clean semi-opaque velvet crimson backdrop (no live backdrop-blur over animations) */}
         <div
           onClick={handleClose}
-          className="absolute inset-0 bg-[#3B0410]/68 backdrop-blur-sm transition-opacity duration-500"
+          className="absolute inset-0 bg-[#2C030B]/76"
         />
 
         {/* Letter Card */}
         <article
-          className={`relative z-10 max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#DFBE87]/80 bg-[#FFFBF4] p-3 shadow-[0_30px_90px_rgba(32,2,9,0.65)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-4 ${
+          className={`relative z-10 max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#DFBE87]/80 bg-[#FFFBF4] p-3 shadow-[0_28px_80px_rgba(24,2,7,0.65)] transition-[transform,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-4 ${
             isModalVisible
               ? "translate-y-0 scale-100 opacity-100"
-              : "translate-y-8 scale-95 opacity-0"
+              : "translate-y-6 scale-95 opacity-0"
           }`}
+          style={{ willChange: "transform, opacity" }}
         >
           {/* Inner double-hairline stationery border */}
           <div className="relative rounded-xl border border-[#CFA563]/45 px-6 py-8 sm:px-10 sm:py-10">
@@ -559,7 +546,7 @@ export function LoveEnvelope() {
               <button
                 type="button"
                 onClick={handleClose}
-                className="cursor-pointer rounded-full bg-[#B81D38] px-7 py-2.5 text-sm font-medium tracking-wide text-[#FFFBF4] shadow-md transition-all duration-200 hover:bg-[#9E152E] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-[#B81D38] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBF4] focus-visible:outline-none active:scale-98"
+                className="cursor-pointer rounded-full bg-[#B81D38] px-7 py-2.5 text-sm font-medium tracking-wide text-[#FFFBF4] shadow-md transition-colors duration-200 hover:bg-[#9E152E] focus-visible:ring-2 focus-visible:ring-[#B81D38] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBF4] focus-visible:outline-none active:scale-98"
               >
                 Close Letter
               </button>
